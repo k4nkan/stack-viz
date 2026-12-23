@@ -12,9 +12,14 @@ export async function fetchIcons(nodes) {
   await Promise.all(ids.map(async id => {
     try {
       const res = await fetch(ICON_URL + encodeURIComponent(id));
-      if (res.ok) icons[id] = toBase64(await res.arrayBuffer());
-    } catch {
+      if (res.ok) {
+        icons[id] = toBase64(await res.arrayBuffer());
+      } else {
+        console.warn({ event: 'icon_error', icon: id, status: res.status });
+      }
+    } catch (e) {
       // アイコンなしで描画を続ける
+      console.warn({ event: 'icon_error', icon: id, error: String(e) });
     }
   }));
   return icons;

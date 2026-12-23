@@ -1,3 +1,6 @@
 name = "stack-viz"
 main = "src/index.js"
 compatibility_date = "2026-12-23"
+
+[observability]
+enabled = true
