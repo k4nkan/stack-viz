@@ -1,0 +1,16 @@
+title: kanta.it.com
+groups:
+  - {id: backend, label: Backend}
+nodes:
+  - {id: client, label: Client, col: 0, row: 1}
+  - {id: gateway, label: Gateway, icon: nginx, col: 1, row: 1, group: backend}
+  - {id: api, label: API, icon: fastapi, col: 2, row: 1, group: backend}
+  - {id: auth, label: Auth, icon: go, col: 2, row: 0, group: backend}
+  - {id: db, label: PostgreSQL, icon: postgres, col: 3, row: 1}
+  - {id: cache, label: Redis, icon: redis, col: 3, row: 0}
+edges:
+  - {from: client, to: gateway}
+  - {from: gateway, to: api}
+  - {from: api, to: auth, both: true}
+  - {from: api, to: db}
+  - {from: api, to: cache, both: true}
