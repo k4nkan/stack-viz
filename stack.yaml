@@ -1,16 +1,12 @@
-title: kanta.it.com
+title: stack-viz
 groups:
-  - {id: backend, label: Backend}
+  - {id: cf, label: Cloudflare}
 nodes:
-  - {id: client, label: Client, col: 0, row: 1}
-  - {id: gateway, label: Gateway, icon: nginx, col: 1, row: 1, group: backend}
-  - {id: api, label: API, icon: fastapi, col: 2, row: 1, group: backend}
-  - {id: auth, label: Auth, icon: go, col: 2, row: 0, group: backend}
-  - {id: db, label: PostgreSQL, icon: postgres, col: 3, row: 1}
-  - {id: cache, label: Redis, icon: redis, col: 3, row: 0}
+  - {id: readme, label: README, icon: github, col: 0, row: 1}
+  - {id: worker, label: Worker, icon: cloudflare, col: 1, row: 1, group: cf}
+  - {id: yaml, label: stack.yaml, icon: github, col: 2, row: 0}
+  - {id: icons, label: skillicons, col: 2, row: 1}
 edges:
-  - {from: client, to: gateway}
-  - {from: gateway, to: api}
-  - {from: api, to: auth, both: true}
-  - {from: api, to: db}
-  - {from: api, to: cache, both: true}
+  - {from: readme, to: worker}
+  - {from: worker, to: yaml, both: true}
+  - {from: worker, to: icons, both: true}

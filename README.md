@@ -4,6 +4,9 @@
 skillicons等が「アイコンの羅列」なのに対して、ノード・グループ・矢印で
 **構成の関係**を見せるのが狙い。個人利用前提で、各自セルフホストする形。
 
+![Architecture](https://stack-viz.kanta-y-0126.workers.dev/api/card?repo=k4nkan/stack-viz)
+
+
 ## 仕組み
 
 ```
