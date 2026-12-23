@@ -1,0 +1,18 @@
+# komet: スマホのコメントを Cloudflare Tunnel 経由でホストPCに流す
+title: komet
+groups:
+  - {id: docker, label: Docker Compose}
+nodes:
+  - {id: phone,  label: スマホ,          col: 0, row: 0}
+  - {id: tunnel, label: cloudflared,     col: 1, row: 1, icon: cloudflare, group: docker}
+  - {id: server, label: komet server,    col: 2, row: 1, icon: nodejs,     group: docker}
+  - {id: store,  label: Comment Store,   col: 3, row: 1,                   group: docker}
+  - {id: host,   label: ホストPC,        col: 0, row: 2}
+  - {id: ext,    label: Chrome拡張,      col: 1, row: 3, icon: logos:chrome}
+edges:
+  - {from: phone,  to: tunnel, label: HTTPS}
+  - {from: host,   to: tunnel, label: HTTPS}
+  - {from: tunnel, to: server, both: true}
+  - {from: server, to: store,  both: true}
+  - {from: server, to: ext,    label: WebSocket}
+  - {from: ext,    to: host,   label: overlay}

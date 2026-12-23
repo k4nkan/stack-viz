@@ -1,0 +1,25 @@
+# DailyLogs + save-spotify-logs: Discord と Spotify のログを毎日 Notion にまとめる
+title: DailyLogs
+groups:
+  - {id: supabase, label: Supabase}
+  - {id: actions,  label: GitHub Actions}
+nodes:
+  - {id: me,      label: 自分,              col: 0, row: 1}
+  - {id: discord, label: Discord,           col: 1, row: 0, icon: discord}
+  - {id: bot,     label: Discord Bot,       col: 2, row: 0, icon: python}
+  - {id: spotify, label: Spotify,           col: 1, row: 2, icon: spotify}
+  - {id: save,    label: save-spotify-logs, col: 2, row: 2, icon: githubactions, group: actions}
+  - {id: logs,    label: logs,              col: 3, row: 0, icon: supabase,      group: supabase}
+  - {id: songs,   label: songs,             col: 3, row: 2, icon: supabase,      group: supabase}
+  - {id: daily,   label: Daily Script,      col: 4, row: 1, icon: githubactions, group: actions}
+  - {id: notion,  label: Notion,            col: 5, row: 1, icon: notion}
+edges:
+  - {from: me,      to: discord}
+  - {from: me,      to: spotify}
+  - {from: discord, to: bot}
+  - {from: bot,     to: logs}
+  - {from: save,    to: spotify, label: 取得}
+  - {from: save,    to: songs}
+  - {from: daily,   to: logs}
+  - {from: daily,   to: songs}
+  - {from: daily,   to: notion,  label: 毎日 0:00}

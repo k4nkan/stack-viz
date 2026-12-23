@@ -60,7 +60,7 @@ edges:
 | `id` | ✓ | 矢印やグループから参照するための ID |
 | `label` | ✓ | 表示名 |
 | `col` / `row` | | グリッド上の位置（左上が `0, 0`）。省略時は `0` |
-| `icon` | | [skillicons.dev](https://skillicons.dev) のアイコン ID |
+| `icon` | | アイコン。`go` のように書くと [skillicons.dev](https://skillicons.dev)、`logos:slack-icon` のように `セット名:名前` で書くと [Iconify](https://icon-sets.iconify.design) から取る |
 | `group` | | 所属するグループの `id` |
 
 グループに属さない左端（`col: 0`）のノードは、入口として濃い色で描かれる。
@@ -80,6 +80,14 @@ edges:
 |---|---|
 | `from` / `to` | 矢印の始点・終点のノード `id` |
 | `both` | `true` で両方向の矢印 |
+| `label` | 矢印に添える短い説明（`HTTPS`、`WebSocket` など） |
+
+### 配置のコツ
+
+- データの流れが左から右になるように `col` を振ると読みやすい。右から左への矢印も描ける
+- 矢印はノードの間の隙間を通る。間にノードがあれば自動で迂回する
+- 同じグループのノードは隣り合わせに置く。離れていると、グループの枠が分かれて描かれる
+- skillicons.dev にないアイコン（Slack・Chrome など）は Iconify で探す。`logos:` のセットがカラーのロゴで見た目が揃う
 
 ### YAML の制限
 
@@ -110,6 +118,7 @@ edges:
 ```sh
 npx wrangler dev                 # http://localhost:8787/api/card?repo=owner/name
 node scripts/render.mjs          # 手元の stack.yaml → stack.svg
+node scripts/render.mjs examples/komet.yaml komet.svg  # 複雑な構成の例
 ```
 
 独自ドメインを使う場合は、Cloudflare ダッシュボードの
@@ -120,7 +129,7 @@ Workers → stack-viz → Settings → Domains & Routes から追加する。
 ```
 README の画像 ──▶ Worker ──▶ GitHub から stack.yaml を取得
                     │
-                    ├─▶ skillicons.dev からアイコンを取得
+                    ├─▶ skillicons.dev / Iconify からアイコンを取得
                     │
                     └─▶ SVG を組み立てて返す（5分キャッシュ）
 ```
@@ -132,3 +141,4 @@ README の画像 ──▶ Worker ──▶ GitHub から stack.yaml を取得
 | `src/render.js` | SVG の描画（レイアウト定数はファイル先頭） |
 | `src/icons.js` | アイコンの取得 |
 | `scripts/render.mjs` | ローカルで SVG を書き出すスクリプト |
+| `examples/` | 複雑な構成の例（描画の確認用） |

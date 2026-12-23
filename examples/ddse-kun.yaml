@@ -1,0 +1,24 @@
+# DDSEくん (hackathon_vol1_team_c): 下駄箱カメラで在室管理、ピースで撮影して Slack に共有
+title: DDSEくん
+groups:
+  - {id: pi,  label: Raspberry Pi}
+  - {id: mac, label: Mac}
+nodes:
+  - {id: camera,  label: カメラ,          col: 0, row: 1}
+  - {id: judge,   label: shoebox-judge,  col: 1, row: 1, icon: opencv, group: pi}
+  - {id: peace,   label: peace-camera,   col: 1, row: 2, icon: python, group: pi}
+  - {id: bot,     label: lab-attendance, col: 2, row: 1, icon: python, group: pi}
+  - {id: csv,     label: attendance.csv, col: 2, row: 0,               group: pi}
+  - {id: slack,   label: Slack,          col: 3, row: 1, icon: logos:slack-icon}
+  - {id: console, label: pi-console,     col: 1, row: 3, icon: nodejs, group: mac}
+  - {id: user,    label: 管理者,          col: 0, row: 3}
+edges:
+  - {from: camera,  to: judge}
+  - {from: camera,  to: peace}
+  - {from: judge,   to: bot,   label: POST /events}
+  - {from: peace,   to: bot,   label: POST /photo}
+  - {from: bot,     to: csv}
+  - {from: bot,     to: slack, both: true}
+  - {from: user,    to: console}
+  - {from: console, to: peace, label: SSH}
+  - {from: console, to: judge, label: SSH}
