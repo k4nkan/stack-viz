@@ -1,91 +1,134 @@
 # stack-viz
 
-リポジトリ直下の `stack.yaml` で構成を宣言すると、構成図SVGが返ってくるやつ。
-skillicons等が「アイコンの羅列」なのに対して、ノード・グループ・矢印で
-**構成の関係**を見せるのが狙い。個人利用前提で、各自セルフホストする形。
+`stack.yaml` に構成を書くと、README に貼れる構成図を返してくれる Cloudflare Worker。
 
 ![Architecture](https://stack-viz.kanta-y-0126.workers.dev/api/card?repo=k4nkan/stack-viz)
 
+使ってる技術をアイコンで並べるだけでなく、**何がどこにつながっているか**まで見せられる。
+`stack.yaml` を更新して push するだけで図も変わるので、画像をコミットしなくていい。
 
-## 仕組み
+## 使い方
 
+### 1. Worker をデプロイする
+
+Cloudflare アカウント（無料枠で十分）と Node.js があればいい。
+
+```sh
+npx wrangler login
+npx wrangler deploy
 ```
-README.md ──画像URL──▶ 自分のCloudflare Worker ──fetch──▶ raw.githubusercontent.com/<repo>/main/stack.yaml
-                              │
-                              └─ stack.yaml をパースしてSVG生成（アイコンはskillicons.devから取得しbase64埋め込み）
-```
 
-`stack.yaml` を直してpushすれば、次にREADMEを開いたときに図が追従する。
-画像ファイルのコミットは不要。GitHubのcamoキャッシュで反映が数分遅れることがある。
+`https://stack-viz.<your-subdomain>.workers.dev` が発行される。
 
-## stack.yaml の書き方
+### 2. リポジトリに `stack.yaml` を置く
+
+図にしたいリポジトリの直下に置く。
 
 ```yaml
-title: kanta.it.com
+title: my-app
 groups:
   - {id: backend, label: Backend}
 nodes:
-  - {id: client, label: Client, col: 0, row: 1}
-  - {id: gateway, label: Gateway, icon: nginx, col: 1, row: 1, group: backend}
-  - {id: api, label: API, icon: fastapi, col: 2, row: 1, group: backend}
-  - {id: auth, label: Auth, icon: go, col: 2, row: 0, group: backend}
-  - {id: db, label: PostgreSQL, icon: postgres, col: 3, row: 1}
-  - {id: cache, label: Redis, icon: redis, col: 3, row: 0}
+  - {id: client,  label: Client,     col: 0, row: 1}
+  - {id: gateway, label: Gateway,    col: 1, row: 1, icon: nginx,    group: backend}
+  - {id: api,     label: API,        col: 2, row: 1, icon: fastapi,  group: backend}
+  - {id: auth,    label: Auth,       col: 2, row: 0, icon: go,       group: backend}
+  - {id: db,      label: PostgreSQL, col: 3, row: 1, icon: postgres}
+  - {id: cache,   label: Redis,      col: 3, row: 0, icon: redis}
 edges:
-  - {from: client, to: gateway}
+  - {from: client,  to: gateway}
   - {from: gateway, to: api}
-  - {from: api, to: auth, both: true}
-  - {from: api, to: db}
-  - {from: api, to: cache, both: true}
+  - {from: api,     to: auth,  both: true}
+  - {from: api,     to: db}
+  - {from: api,     to: cache, both: true}
 ```
 
-- `nodes`: `col` / `row` のグリッド配置。`icon` は [skillicons.dev](https://skillicons.dev) のID
-- `groups`: 破線枠で囲む。ノード側に `group: <id>` を書く
-- `edges`: `from` → `to` の矢印。`both: true` で双方向
-- YAMLパーサは外部依存なしの簡易実装（フロー形式マップとブロック形式に対応。
-  アンカーや複数行文字列は非対応）
-
-## デプロイ（Cloudflare Workers）
-
-前提: Cloudflareアカウント（無料枠で十分）と Node.js。
-
-```sh
-npm install -g wrangler   # または npx wrangler
-wrangler login
-wrangler deploy           # このディレクトリで実行。wrangler.toml 参照
-```
-
-デプロイされると `https://stack-viz.<your-subdomain>.workers.dev` が発行される。
-独自ドメインを使いたい場合はCloudflareダッシュボードの
-Workers → stack-viz → Settings → Domains & Routes からカスタムドメインを追加。
-
-ローカル確認は `wrangler dev` で `http://localhost:8787/api/card?repo=owner/name`。
-
-## READMEへの貼り方
-
-対象リポジトリのREADMEに1行貼るだけ。
+### 3. README に画像を貼る
 
 ```markdown
-## Architecture
-
 ![Architecture](https://stack-viz.<your-subdomain>.workers.dev/api/card?repo=owner/name)
 ```
 
-パラメータ:
+反映は GitHub の画像キャッシュの都合で数分遅れることがある。
+
+## stack.yaml の書き方
+
+### nodes（必須）
+
+| キー | 必須 | 説明 |
+|---|---|---|
+| `id` | ✓ | 矢印やグループから参照するための ID |
+| `label` | ✓ | 表示名 |
+| `col` / `row` | | グリッド上の位置（左上が `0, 0`）。省略時は `0` |
+| `icon` | | [skillicons.dev](https://skillicons.dev) のアイコン ID |
+| `group` | | 所属するグループの `id` |
+
+グループに属さない左端（`col: 0`）のノードは、入口として濃い色で描かれる。
+
+### groups
+
+| キー | 説明 |
+|---|---|
+| `id` | ノードの `group` から参照する ID |
+| `label` | 枠の左上に出る名前 |
+
+所属ノードをまとめて破線で囲む。
+
+### edges
+
+| キー | 説明 |
+|---|---|
+| `from` / `to` | 矢印の始点・終点のノード `id` |
+| `both` | `true` で両方向の矢印 |
+
+### YAML の制限
+
+外部ライブラリなしの簡易パーサなので、使えるのは次の2つの書き方だけ。
+アンカー・複数行文字列・行末コメントは使えない。
+
+```yaml
+# 1行で書く
+- {id: api, label: API}
+
+# 複数行で書く
+- id: api
+  label: API
+```
+
+## URL パラメータ
 
 | パラメータ | 既定値 | 説明 |
 |---|---|---|
 | `repo` | （必須） | `owner/name` |
-| `branch` | `main` | stack.yamlのあるブランチ |
-| `path` | `stack.yaml` | リポジトリ内のパス |
+| `branch` | `main` | `stack.yaml` があるブランチ |
+| `path` | `stack.yaml` | リポジトリ内のファイルパス |
 
-エラー時（repo形式不正・stack.yamlが無い等）は、壊れた画像アイコンではなく
-原因を書いたエラーカードSVGを返すので、README上でそのまま気づける。
+`stack.yaml` が見つからないなどのエラー時は、原因を書いた赤いカードが表示される。
 
-## ファイル
+## 開発
 
-- `worker.js` — Worker本体（YAMLパーサ＋SVG描画＋アイコン取得、外部依存なし）
-- `wrangler.toml` — デプロイ設定
-- `stack.yaml` — サンプル構成
-- `render.py` — 同じ描画のPython版（手元で `python3 render.py` → `stack.svg`）
-- `sample-worker.svg` / `sample-worker.png` — Worker描画関数のローカル生成サンプル
+```sh
+npx wrangler dev                 # http://localhost:8787/api/card?repo=owner/name
+node scripts/render.mjs          # 手元の stack.yaml → stack.svg
+```
+
+独自ドメインを使う場合は、Cloudflare ダッシュボードの
+Workers → stack-viz → Settings → Domains & Routes から追加する。
+
+### 仕組み
+
+```
+README の画像 ──▶ Worker ──▶ GitHub から stack.yaml を取得
+                    │
+                    ├─▶ skillicons.dev からアイコンを取得
+                    │
+                    └─▶ SVG を組み立てて返す（5分キャッシュ）
+```
+
+| ファイル | 役割 |
+|---|---|
+| `src/index.js` | リクエスト処理（パラメータ検証・取得・エラー応答） |
+| `src/yaml.js` | 簡易 YAML パーサ |
+| `src/render.js` | SVG の描画（レイアウト定数はファイル先頭） |
+| `src/icons.js` | アイコンの取得 |
+| `scripts/render.mjs` | ローカルで SVG を書き出すスクリプト |
