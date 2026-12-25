@@ -1,12 +1,12 @@
 title: stack-viz
 groups:
-  - {id: cf, label: Cloudflare}
+  - { id: cf, label: Cloudflare }
 nodes:
-  - {id: readme, label: README, icon: github, col: 0, row: 1}
-  - {id: worker, label: Worker, icon: cloudflare, col: 1, row: 1, group: cf}
-  - {id: yaml, label: stack.yaml, icon: github, col: 2, row: 0}
-  - {id: icons, label: skillicons, col: 2, row: 1}
+  - { id: readme, label: README, icon: github, col: 0, row: 1 }
+  - { id: worker, label: Worker, icon: cloudflare, col: 1, row: 1, group: cf }
+  - { id: yaml, label: stack.yaml, icon: github, col: 2, row: 0 }
+  - { id: icons, label: skillicons, col: 2, row: 1 }
 edges:
-  - {from: readme, to: worker}
-  - {from: worker, to: yaml, both: true}
-  - {from: worker, to: icons, both: true}
+  - { from: readme, to: worker }
+  - { from: worker, to: yaml, both: true }
+  - { from: worker, to: icons, both: true }

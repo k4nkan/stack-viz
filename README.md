@@ -25,22 +25,21 @@ npx wrangler deploy
 図にしたいリポジトリの直下に置く。
 
 ```yaml
-title: my-app
 groups:
-  - {id: backend, label: Backend}
+  - { id: backend, label: Backend }
 nodes:
-  - {id: client,  label: Client,     col: 0, row: 1}
-  - {id: gateway, label: Gateway,    col: 1, row: 1, icon: nginx,    group: backend}
-  - {id: api,     label: API,        col: 2, row: 1, icon: fastapi,  group: backend}
-  - {id: auth,    label: Auth,       col: 2, row: 0, icon: go,       group: backend}
-  - {id: db,      label: PostgreSQL, col: 3, row: 1, icon: postgres}
-  - {id: cache,   label: Redis,      col: 3, row: 0, icon: redis}
+  - { id: client, label: Client, col: 0, row: 1 }
+  - { id: gateway, label: Gateway, col: 1, row: 1, icon: nginx, group: backend }
+  - { id: api, label: API, col: 2, row: 1, icon: fastapi, group: backend }
+  - { id: auth, label: Auth, col: 2, row: 0, icon: go, group: backend }
+  - { id: db, label: PostgreSQL, col: 3, row: 1, icon: postgres }
+  - { id: cache, label: Redis, col: 3, row: 0, icon: redis }
 edges:
-  - {from: client,  to: gateway}
-  - {from: gateway, to: api}
-  - {from: api,     to: auth,  both: true}
-  - {from: api,     to: db}
-  - {from: api,     to: cache, both: true}
+  - { from: client, to: gateway }
+  - { from: gateway, to: api }
+  - { from: api, to: auth, both: true }
+  - { from: api, to: db }
+  - { from: api, to: cache, both: true }
 ```
 
 ### 3. README に画像を貼る
@@ -55,32 +54,35 @@ edges:
 
 ### nodes（必須）
 
-| キー | 必須 | 説明 |
-|---|---|---|
-| `id` | ✓ | 矢印やグループから参照するための ID |
-| `label` | ✓ | 表示名 |
-| `col` / `row` | | グリッド上の位置（左上が `0, 0`）。省略時は `0` |
-| `icon` | | アイコン。`go` のように書くと [skillicons.dev](https://skillicons.dev)、`logos:slack-icon` のように `セット名:名前` で書くと [Iconify](https://icon-sets.iconify.design) から取る |
-| `group` | | 所属するグループの `id` |
+| キー          | 必須 | 説明                                                                                                                                                                                                     |
+| ------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`          | ✓    | 矢印やグループから参照するための ID                                                                                                                                                                      |
+| `label`       | ✓    | 表示名                                                                                                                                                                                                   |
+| `col` / `row` |      | グリッド上の位置（左上が `0, 0`）。省略時は `0`                                                                                                                                                          |
+| `icon`        |      | アイコン。`go` のように書くと [skillicons.dev](https://skillicons.dev)、`logos:slack-icon` のように `セット名:名前` で書くと [Iconify](https://icon-sets.iconify.design) から取る。`none` でアイコンなし |
+| `group`       |      | 所属するグループの `id`                                                                                                                                                                                  |
 
 グループに属さない左端（`col: 0`）のノードは、入口として濃い色で描かれる。
 
+`icon` を書かなければ、ラベルが人や端末のときはそれらしいアイコンが付く。
+「ゲスト」「Admin」「参加者」「ユーザー」「スマホ」「ホストPC」「カメラ」など（日本語・英語どちらでも）。
+
 ### groups
 
-| キー | 説明 |
-|---|---|
-| `id` | ノードの `group` から参照する ID |
-| `label` | 枠の左上に出る名前 |
+| キー    | 説明                             |
+| ------- | -------------------------------- |
+| `id`    | ノードの `group` から参照する ID |
+| `label` | 枠の左上に出る名前               |
 
 所属ノードをまとめて破線で囲む。
 
 ### edges
 
-| キー | 説明 |
-|---|---|
-| `from` / `to` | 矢印の始点・終点のノード `id` |
-| `both` | `true` で両方向の矢印 |
-| `label` | 矢印に添える短い説明（`HTTPS`、`WebSocket` など） |
+| キー          | 説明                                              |
+| ------------- | ------------------------------------------------- |
+| `from` / `to` | 矢印の始点・終点のノード `id`                     |
+| `both`        | `true` で両方向の矢印                             |
+| `label`       | 矢印に添える短い説明（`HTTPS`、`WebSocket` など） |
 
 ### 配置のコツ
 
@@ -96,7 +98,7 @@ edges:
 
 ```yaml
 # 1行で書く
-- {id: api, label: API}
+- { id: api, label: API }
 
 # 複数行で書く
 - id: api
@@ -105,11 +107,11 @@ edges:
 
 ## URL パラメータ
 
-| パラメータ | 既定値 | 説明 |
-|---|---|---|
-| `repo` | （必須） | `owner/name` |
-| `branch` | `main` | `stack.yaml` があるブランチ |
-| `path` | `stack.yaml` | リポジトリ内のファイルパス |
+| パラメータ | 既定値       | 説明                        |
+| ---------- | ------------ | --------------------------- |
+| `repo`     | （必須）     | `owner/name`                |
+| `branch`   | `main`       | `stack.yaml` があるブランチ |
+| `path`     | `stack.yaml` | リポジトリ内のファイルパス  |
 
 `stack.yaml` が見つからないなどのエラー時は、原因を書いた赤いカードが表示される。
 
@@ -118,7 +120,8 @@ edges:
 ```sh
 npx wrangler dev                 # http://localhost:8787/api/card?repo=owner/name
 node scripts/render.mjs          # 手元の stack.yaml → stack.svg
-node scripts/render.mjs examples/komet.yaml komet.svg  # 複雑な構成の例
+node scripts/render.mjs examples/yaml/komet.yaml komet.svg  # 複雑な構成の例
+sh scripts/examples.sh           # examples/yaml/*.yaml → examples/png/*.png（Chrome を使う）
 ```
 
 独自ドメインを使う場合は、Cloudflare ダッシュボードの
@@ -134,11 +137,13 @@ README の画像 ──▶ Worker ──▶ GitHub から stack.yaml を取得
                     └─▶ SVG を組み立てて返す（5分キャッシュ）
 ```
 
-| ファイル | 役割 |
-|---|---|
-| `src/index.js` | リクエスト処理（パラメータ検証・取得・エラー応答） |
-| `src/yaml.js` | 簡易 YAML パーサ |
-| `src/render.js` | SVG の描画（レイアウト定数はファイル先頭） |
-| `src/icons.js` | アイコンの取得 |
-| `scripts/render.mjs` | ローカルで SVG を書き出すスクリプト |
-| `examples/` | 複雑な構成の例（描画の確認用） |
+| ファイル              | 役割                                               |
+| --------------------- | -------------------------------------------------- |
+| `src/index.js`        | リクエスト処理（パラメータ検証・取得・エラー応答） |
+| `src/yaml.js`         | 簡易 YAML パーサ                                   |
+| `src/render.js`       | SVG の描画（レイアウト定数はファイル先頭）         |
+| `src/icons.js`        | アイコンの取得                                     |
+| `scripts/render.mjs`  | ローカルで SVG を書き出すスクリプト                |
+| `scripts/examples.sh` | 例の PNG を作り直すスクリプト                      |
+| `examples/yaml/`      | 複雑な構成の例                                     |
+| `examples/png/`       | その描画結果（見た目の確認用）                     |
