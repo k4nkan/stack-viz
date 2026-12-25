@@ -1,4 +1,4 @@
-// Worker と同じ描画コードで、手元の stack.yaml から SVG を書き出す。
+// Renders a local stack.yaml to SVG with the Worker's code.
 //
 //   node scripts/render.mjs [input=stack.yaml] [output=stack.svg]
 

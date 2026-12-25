@@ -1,4 +1,4 @@
-# DailyLogs + save-spotify-logs: Discord と Spotify のログを毎日 Notion にまとめる
+# DailyLogs + save-spotify-logs: daily Notion summary of Discord and Spotify logs
 title: DailyLogs
 groups:
   - { id: supabase, label: Supabase }

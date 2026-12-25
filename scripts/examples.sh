@@ -1,9 +1,8 @@
 #!/bin/sh
-# examples/yaml/*.yaml を描画して examples/png/*.png に書き出す（見た目の確認用）。
-# PNG への変換に Chrome のヘッドレスモードを使う。
+# Renders examples/yaml/*.yaml to examples/png/*.png with headless Chrome.
 #
 #   sh scripts/examples.sh
-#   CHROME=/path/to/chrome sh scripts/examples.sh   # Chrome の場所が違うとき
+#   CHROME=/path/to/chrome sh scripts/examples.sh   # custom Chrome path
 
 set -e
 cd "$(dirname "$0")/.."

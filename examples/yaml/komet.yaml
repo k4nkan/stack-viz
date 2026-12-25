@@ -1,4 +1,4 @@
-# komet: スマホのコメントを Cloudflare Tunnel 経由でホストPCに流す
+# komet: phone comments streamed to a host PC via Cloudflare Tunnel
 title: komet
 groups:
   - { id: docker, label: Docker Compose }

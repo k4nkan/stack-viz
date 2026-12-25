@@ -1,29 +1,28 @@
-// stack.yaml 用の最小 YAML パーサ（外部依存なし）
+// Minimal YAML parser for stack.yaml (no dependencies)
 //
-// 対応:
-//   - トップレベルのスカラー        title: foo
-//   - トップレベルのリスト          nodes: / groups: / edges:
-//   - リスト項目（フロー形式）      - {id: api, col: 2}
-//                                   （Prettier が折り返した複数行の { } も可）
-//   - リスト項目（ブロック形式）    - id: api
-//                                     col: 2
-//   - 値: 文字列 / 整数 / 小数 / true・false / クォート文字列
-//   - # で始まるコメント行
+// Supports:
+//   - top-level scalars       title: foo
+//   - top-level lists         nodes: / groups: / edges:
+//   - flow items              - {id: api, col: 2}  (also wrapped over lines, as Prettier does)
+//   - block items             - id: api
+//                               col: 2
+//   - strings, ints, floats, true/false, quoted strings
+//   - # comment lines
 //
-// 非対応: アンカー、複数行文字列、ネストしたリスト・マップ、行末コメント
+// Not supported: anchors, multi-line strings, nesting, trailing comments
 
 export function parseYaml(text) {
   const cfg = {};
-  let listKey = null; // 今どのトップレベルキーの中にいるか
-  let blockItem = null; // ブロック形式の項目で、続く行の書き込み先
-  let flow = null; // 閉じていないフロー形式の項目（複数行にまたがる途中）
+  let listKey = null; // current top-level key
+  let blockItem = null; // block item that following lines add to
+  let flow = null; // unclosed flow item spanning lines
 
   for (const rawLine of text.split("\n")) {
     const line = rawLine.replace(/\r$/, "");
     const body = line.trim();
     if (body === "" || body.startsWith("#")) continue;
 
-    // 複数行にまたがるフロー形式の項目の続き
+    // continuation of a multi-line flow item
     if (flow !== null) {
       flow += " " + body;
       if (body.endsWith("}")) {
@@ -35,7 +34,7 @@ export function parseYaml(text) {
 
     const indent = line.length - line.trimStart().length;
 
-    // トップレベルのキー
+    // top-level key
     if (indent === 0) {
       const kv = splitKeyValue(body);
       if (!kv) continue;
@@ -48,7 +47,7 @@ export function parseYaml(text) {
     const list = cfg[listKey];
     if (!Array.isArray(list)) continue;
 
-    // 新しいリスト項目
+    // new list item
     if (body.startsWith("- ")) {
       const rest = body.slice(2).trim();
       const kv = splitKeyValue(rest);
@@ -66,7 +65,7 @@ export function parseYaml(text) {
       continue;
     }
 
-    // ブロック形式の項目の続き
+    // continuation of a block item
     const kv = splitKeyValue(body);
     if (blockItem && kv) {
       blockItem[kv.key] = parseScalar(kv.value);
@@ -76,8 +75,8 @@ export function parseYaml(text) {
   return cfg;
 }
 
-// `{a: 1, b: "x, y"}` → { a: 1, b: 'x, y' }
-// クォート内のカンマでは区切らない。
+// `{a: 1, b: "x, y"}` -> { a: 1, b: 'x, y' }
+// Commas inside quotes don't split.
 function parseFlowMap(text) {
   const inner = text.trim().replace(/^\{/, "").replace(/\}$/, "");
   const obj = {};
@@ -108,7 +107,7 @@ function splitOutsideQuotes(text, sep) {
   return parts;
 }
 
-// 最初の `:` で key と value に分ける。`:` がなければ null。
+// Split at the first `:`; null if none.
 function splitKeyValue(text) {
   const i = text.indexOf(":");
   if (i < 0) return null;

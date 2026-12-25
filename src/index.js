@@ -1,8 +1,8 @@
-// stack-viz — Cloudflare Worker エントリ
+// stack-viz Cloudflare Worker
 //
 //   GET /api/card?repo=owner/name[&branch=main][&path=stack.yaml]
 //
-// 指定リポジトリの stack.yaml を GitHub から取得し、構成図 SVG を返す。
+// Fetches the repo's stack.yaml from GitHub and returns a diagram SVG.
 
 import { parseYaml } from "./yaml.js";
 import { renderSvg, renderErrorSvg } from "./render.js";
@@ -64,8 +64,8 @@ function rawGitHubUrl(repo, branch, path) {
   return `https://raw.githubusercontent.com/${repo}/${branch}/${encodedPath}`;
 }
 
-// README 上で壊れた画像アイコンにならないよう、エラーも SVG で返す。
-// 同じ内容を Workers Logs にも残す（detail は検索用の追加情報）。
+// Errors are SVGs too, so the README never shows a broken image.
+// Also logged to Workers Logs (detail is extra searchable context).
 function errorResponse(message, detail = {}) {
   console.warn({ event: "card_error", message, ...detail });
   return svgResponse(renderErrorSvg(message), 0);

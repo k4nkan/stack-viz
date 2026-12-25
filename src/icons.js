@@ -1,20 +1,18 @@
-// ノードのアイコンを取得し、base64 で返す。
-// 取得に失敗したアイコンは結果に含めない（そのノードは文字だけで描かれる）。
+// Fetches node icons as base64. Failed icons are left out (text-only node).
 //
-//   icon: go               → skillicons.dev（角丸タイル付きのアイコン）
-//   icon: logos:slack-icon → Iconify（約60万個。https://icon-sets.iconify.design で検索）
-//   icon なし              → ラベルが人や端末（ゲスト・管理者・スマホなど）なら、それらしいアイコン
-//   icon: none             → アイコンなし
+//   icon: go               -> skillicons.dev
+//   icon: logos:slack-icon -> Iconify (search at https://icon-sets.iconify.design)
+//   no icon                -> guessed from the label for people and devices
+//   icon: none             -> no icon
 
 const SKILLICONS_URL = "https://skillicons.dev/icons?i=";
 const ICONIFY_URL = "https://api.iconify.design/";
-const ICONIFY_COLOR = "#1e3a5f"; // 単色アイコンの色（ノード枠と同じ。カラーのロゴには影響しない）
+const ICONIFY_COLOR = "#1e3a5f"; // color for monochrome icons (matches node borders)
 
 const SKILLICON_ID = /^[a-z0-9-]+$/i;
 const ICONIFY_ID = /^[a-z0-9-]+:[a-z0-9-]+$/i;
 
-// icon を書いていないノードに付けるアイコン（上から順に、最初に当てはまったもの）。
-// ラベルと id を小文字にしてから照合する。
+// Icons for nodes without `icon`: first match wins, tested on the lowercased label and id.
 const GUESSES = [
   [
     /\b(users|participants|members|team|audience)\b|参加者|メンバー|みんな|チーム|観客|視聴者/,
@@ -40,7 +38,7 @@ const GUESSES = [
   [/\b(camera|webcam)\b|カメラ/, "lucide:camera"],
 ];
 
-/** ノードに使うアイコン ID（書かれていなければラベルから推測。それもなければ null） */
+/** Icon id for a node: explicit, guessed from the label, or null */
 export function iconIdFor(node) {
   if (node.icon === "none") return null;
   if (node.icon) return String(node.icon);
@@ -49,7 +47,7 @@ export function iconIdFor(node) {
   return GUESSES.find(([re]) => re.test(label) || re.test(id))?.[1] ?? null;
 }
 
-/** @returns {Promise<Record<string, {base64: string, framed: boolean}>>} ノード ID → アイコン */
+/** @returns {Promise<Record<string, {base64: string, framed: boolean}>>} node id -> icon */
 export async function fetchIcons(nodes) {
   const ids = [...new Set(nodes.map(iconIdFor).filter(Boolean))];
   const byIconId = {};
@@ -59,7 +57,7 @@ export async function fetchIcons(nodes) {
         const icon = await fetchIcon(id);
         if (icon) byIconId[id] = icon;
       } catch (e) {
-        // アイコンなしで描画を続ける
+        // keep rendering without it
         console.warn({ event: "icon_error", icon: id, error: String(e) });
       }
     }),
@@ -80,12 +78,12 @@ async function fetchIcon(id) {
       id,
       `${ICONIFY_URL}${set}/${name}.svg?color=${encodeURIComponent(ICONIFY_COLOR)}`,
     );
-    // skillicons のタイルと見た目を揃えるため、タイルに載せて描く
+    // drawn on a tile to match skillicons
     return svg && { base64: toBase64(svg), framed: true };
   }
   if (SKILLICON_ID.test(id)) {
     const svg = await fetchSvg(id, SKILLICONS_URL + encodeURIComponent(id));
-    // skillicons は存在しない ID にも 200 で中身が "undefined" の SVG を返す
+    // skillicons answers unknown ids with 200 and an "undefined" SVG
     if (svg && /<g[^>]*>\s*undefined\s*<\/g>/.test(svg)) {
       console.warn({
         event: "icon_error",
@@ -111,7 +109,7 @@ async function fetchSvg(id, url) {
 
 function toBase64(text) {
   const bytes = new TextEncoder().encode(text);
-  const CHUNK = 0x8000; // String.fromCharCode の引数上限を避ける
+  const CHUNK = 0x8000; // stay under String.fromCharCode's argument limit
   let binary = "";
   for (let i = 0; i < bytes.length; i += CHUNK) {
     binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));

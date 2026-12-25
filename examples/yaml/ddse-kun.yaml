@@ -1,4 +1,4 @@
-# DDSEくん (hackathon_vol1_team_c): 下駄箱カメラで在室管理、ピースで撮影して Slack に共有
+# DDSE-kun (hackathon_vol1_team_c): shoe-rack camera tracks presence; peace sign takes a photo for Slack
 title: DDSEくん
 groups:
   - { id: pi, label: Raspberry Pi }
